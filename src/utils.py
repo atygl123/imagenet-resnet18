@@ -30,12 +30,27 @@ def _sh(cmd: str) -> str:
 
 
 def git_info() -> dict:
-    """commit hash + 工作区是否干净。dirty=True 的 run 不能进报告。"""
+    """commit hash + 工作区是否干净。
+
+    注意：runs/ 下的改动不算脏。实验输出目录是运行时新建的，
+    不排除它的话每次启动都会出现 `?? runs/E0X/`，所有实验都会被误判为 dirty=true。
+    """
+    status = _sh("git status --porcelain")
+    relevant = []
+    for line in status.splitlines():
+        line = line.rstrip()
+        if not line:
+            continue
+        path = line[3:].strip().strip('"').replace("\\", "/")
+        if path.split("/")[0] == "runs":
+            continue
+        relevant.append(line)
     return {
         "commit": _sh("git rev-parse --short HEAD"),
         "full_commit": _sh("git rev-parse HEAD"),
         "branch": _sh("git rev-parse --abbrev-ref HEAD"),
-        "dirty": bool(_sh("git status --porcelain")),
+        "dirty": bool(relevant),
+        "dirty_files": relevant[:10],
     }
 
 

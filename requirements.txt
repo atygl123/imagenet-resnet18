@@ -2,3 +2,4 @@
 pillow==13.0.0
 PyYAML==6.0.4
 pyarrow==26.0.1
+matplotlib>=3.8          # 仅 plot_curves.py 画图用，不参与训练
